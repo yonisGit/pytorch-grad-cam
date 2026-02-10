@@ -31,24 +31,26 @@ The aim is also to serve as a benchmark of algorithms and metrics for research o
 ![visualization](https://github.com/jacobgil/jacobgil.github.io/blob/master/assets/cam_dog.gif?raw=true
 )
 
-| Method              | What it does                                                                                                                |
-|---------------------|-----------------------------------------------------------------------------------------------------------------------------|
-| GradCAM             | Weight the 2D activations by the average gradient                                                                           |
-| HiResCAM            | Like GradCAM but element-wise multiply the activations with the gradients; provably guaranteed faithfulness for certain models |
-| GradCAMElementWise  | Like GradCAM but element-wise multiply the activations with the gradients then apply a ReLU operation before summing        |
-| GradCAM++           | Like GradCAM but uses second order gradients                                                                                |
-| XGradCAM            | Like GradCAM but scale the gradients by the normalized activations                                                          |
-| AblationCAM         | Zero out activations and measure how the output drops (this repository includes a fast batched implementation)              |
-| ScoreCAM            | Perbutate the image by the scaled activations and measure how the output drops                                              |
-| EigenCAM            | Takes the first principle component of the 2D Activations (no class discrimination, but seems to give great results)        |
-| EigenGradCAM        | Like EigenCAM but with class discrimination: First principle component of Activations*Grad. Looks like GradCAM, but cleaner |
-| LayerCAM            | Spatially weight the activations by positive gradients. Works better especially in lower layers                             |
-| FullGrad            | Computes the gradients of the biases from all over the network, and then sums them                                          |
-| Deep Feature Factorizations           | Non Negative Matrix Factorization on the 2D activations                                                   |
-| KPCA-CAM            | Like EigenCAM but with Kernel PCA instead of PCA                                                                            |            
-| FEM                 | A gradient free method that binarizes activations by an activation > mean + k * std rule.                                   |
-| ShapleyCAM          | Weight the activations using the gradient and Hessian-vector product.|
-| FinerCAM                |  Improves fine-grained classification by comparing similar classes, suppressing shared features and highlighting discriminative details.    |
+| Method                           | What it does                                                                                                                            |
+|----------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
+| GradCAM                          | Weight the 2D activations by the average gradient                                                                                       |
+| HiResCAM                         | Like GradCAM but element-wise multiply the activations with the gradients; provably guaranteed faithfulness for certain models          |
+| GradCAMElementWise               | Like GradCAM but element-wise multiply the activations with the gradients then apply a ReLU operation before summing                    |
+| GradCAM++                        | Like GradCAM but uses second order gradients                                                                                            |
+| XGradCAM                         | Like GradCAM but scale the gradients by the normalized activations                                                                      |
+| AblationCAM                      | Zero out activations and measure how the output drops (this repository includes a fast batched implementation)                          |
+| ScoreCAM                         | Perbutate the image by the scaled activations and measure how the output drops                                                          |
+| EigenCAM                         | Takes the first principle component of the 2D Activations (no class discrimination, but seems to give great results)                    |
+| EigenGradCAM                     | Like EigenCAM but with class discrimination: First principle component of Activations*Grad. Looks like GradCAM, but cleaner             |
+| LayerCAM                         | Spatially weight the activations by positive gradients. Works better especially in lower layers                                         |
+| FullGrad                         | Computes the gradients of the biases from all over the network, and then sums them                                                      |
+| Deep Feature Factorizations      | Non Negative Matrix Factorization on the 2D activations                                                                                 |
+| KPCA-CAM                         | Like EigenCAM but with Kernel PCA instead of PCA                                                                                        |            
+| FEM                              | A gradient free method that binarizes activations by an activation > mean + k * std rule.                                               |
+| ShapleyCAM                       | Weight the activations using the gradient and Hessian-vector product.                                                                   |
+| FinerCAM                         | Improves fine-grained classification by comparing similar classes, suppressing shared features and highlighting discriminative details. |
+| Deep Integrated Explanations     | Extension of Integrated Gradients that uses intermediate representation integration and fulfils the completeness axiom.                 |
+| Iterated Integrated Attributions | Integrates activation gradients iteratively to provide deep feature analysis.                                                           |
 ## Visual Examples
 
 | What makes the network think the image label is 'pug, pug-dog' | What makes the network think the image label is 'tabby, tabby cat' | Combining Grad-CAM with Guided Backpropagation for the 'pug, pug-dog' class |
@@ -291,7 +293,7 @@ To use with a specific device, like cpu, cuda, cuda:0, mps or hpu:
 
 You can choose between:
 
-`GradCAM` , `HiResCAM`, `ScoreCAM`, `GradCAMPlusPlus`, `AblationCAM`, `XGradCAM` , `LayerCAM`, `FullGrad`, `EigenCAM`, `ShapleyCAM`, and `FinerCAM`.
+`GradCAM` , `HiResCAM`, `ScoreCAM`, `GradCAMPlusPlus`, `AblationCAM`, `XGradCAM` , `LayerCAM`, `FullGrad`, `EigenCAM`, `ShapleyCAM`, `FinerCAM`, `DIX`, and `IteratedIntegratedAttributions`.
 
 Some methods like ScoreCAM and AblationCAM require a large number of forward passes,
 and have a batched implementation.
@@ -374,3 +376,11 @@ Huaiguang Cai`
 https://arxiv.org/pdf/2501.11309 <br>
 `Finer-CAM : Spotting the Difference Reveals Finer Details for Visual Explanation`    
 `Ziheng Zhang*, Jianyang Gu*, Arpita Chowdhury, Zheda Mai, David Carlyn,Tanya Berger-Wolf, Yu Su, Wei-Lun Chao`
+
+https://arxiv.org/abs/2310.15368 <br>
+`Deep Integrated Explanations`    
+`Oren Barkan*, Yehonatan Elisha*, Jonathan Weill, Yuval Asher, Amit Eshel, Noam Koenigstein, CIKM 2023`
+
+https://arxiv.org/abs/2310.18585 <br>
+`Visual Explanations via Iterated Integrated Attributions`    
+`Oren Barkan*, Yehonatan Elisha*, Yuval Asher, Amit Eshel, Noam Koenigstein, ICCV 2023`

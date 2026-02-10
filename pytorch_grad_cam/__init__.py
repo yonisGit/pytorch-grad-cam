@@ -1,4 +1,6 @@
 from pytorch_grad_cam.grad_cam import GradCAM
+from pytorch_grad_cam.iterated_integrated_attributions import IteratedIntegratedAttributions
+from pytorch_grad_cam.dix import DIX
 from pytorch_grad_cam.finer_cam import FinerCAM
 from pytorch_grad_cam.shapley_cam import ShapleyCAM
 from pytorch_grad_cam.fem import FEM

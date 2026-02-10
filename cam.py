@@ -8,7 +8,7 @@ from pytorch_grad_cam import (
     GradCAM, FEM, HiResCAM, ScoreCAM, GradCAMPlusPlus,
     AblationCAM, XGradCAM, EigenCAM, EigenGradCAM,
     LayerCAM, FullGrad, GradCAMElementWise, KPCA_CAM, ShapleyCAM,
-    FinerCAM
+    FinerCAM, IteratedIntegratedAttributions, DIX
 )
 from pytorch_grad_cam import GuidedBackpropReLUModel
 from pytorch_grad_cam.utils.image import (
@@ -32,10 +32,10 @@ def get_args():
         '--eigen-smooth',
         action='store_true',
         help='Reduce noise by taking the first principle component'
-        'of cam_weights*activations')
+             'of cam_weights*activations')
     parser.add_argument('--method', type=str, default='gradcam',
                         choices=[
-                            'gradcam', 'fem', 'hirescam', 'gradcam++',
+                            'gradcam', 'iia', 'dix', 'fem', 'hirescam', 'gradcam++',
                             'scorecam', 'xgradcam', 'ablationcam',
                             'eigencam', 'eigengradcam', 'layercam',
                             'fullgrad', 'gradcamelementwise', 'kpcacam', 'shapleycam',
@@ -46,7 +46,7 @@ def get_args():
     parser.add_argument('--output-dir', type=str, default='output',
                         help='Output directory to save the images')
     args = parser.parse_args()
-    
+
     if args.device:
         print(f'Using device "{args.device}" for acceleration')
     else:
@@ -79,10 +79,12 @@ if __name__ == '__main__':
         "gradcamelementwise": GradCAMElementWise,
         'kpcacam': KPCA_CAM,
         'shapleycam': ShapleyCAM,
-        'finercam': FinerCAM
+        'finercam': FinerCAM,
+        'iia': IteratedIntegratedAttributions,
+        'dix': DIX,
     }
 
-    if args.device=='hpu':
+    if args.device == 'hpu':
         import habana_frameworks.torch.core as htcore
 
     model = models.resnet50(pretrained=True).to(torch.device(args.device)).eval()
@@ -99,7 +101,7 @@ if __name__ == '__main__':
     # You can also try selecting all layers of a certain type, with e.g:
     # from pytorch_grad_cam.utils.find_layers import find_layer_types_recursive
     # find_layer_types_recursive(model, [torch.nn.ReLU])
-    
+
     target_layers = [model.layer4]
 
     rgb_img = cv2.imread(args.image_path, 1)[:, :, ::-1]
@@ -131,7 +133,6 @@ if __name__ == '__main__':
                             eigen_smooth=args.eigen_smooth)
 
         grayscale_cam = grayscale_cam[0, :]
-
         cam_image = show_cam_on_image(rgb_img, grayscale_cam, use_rgb=True)
         cam_image = cv2.cvtColor(cam_image, cv2.COLOR_RGB2BGR)
 
